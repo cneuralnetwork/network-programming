@@ -10,14 +10,14 @@
 
 
 #define maxlines 4096
-#define sport 3000
+#define sport 4000
 
 int main(int argc, char* argv[]){
 	int sockfd,n;
 	struct sockaddr_in servaddr;
 	char sendl[maxlines],recvl[maxlines];
-	if (argc!=2){
-		perror("Usage: TCP <IP Address of the server");
+	if (argc<2){
+		perror("Usage: TCP <IP Address of the server and message ");
 		exit(1);
 	}
 	if ((sockfd=socket(AF_INET,SOCK_STREAM,0))<0){
@@ -32,8 +32,9 @@ int main(int argc, char* argv[]){
 		perror("Can't connect to server due to error");
 		exit(3);
 	}
+        
 	// printf("Enter your data to send -\n");
-	while(fgets(sendl,maxlines,stdin)!=NULL){
+	    strcpy(sendl,argv[2]);
 		send(sockfd,sendl,strlen(sendl),0);
 		n=recv(sockfd, recvl, maxlines - 1, 0);
 		if(n==0){
@@ -43,10 +44,10 @@ int main(int argc, char* argv[]){
 		recvl[n]='\0';
 		time_t now;
 		time(&now);
-		printf("%sString received from server:",ctime(&now));
+		printf("\n%sString received from server:",ctime(&now));
 		fputs(recvl,stdout);
 		// printf("Enter your data to send -\n");
-	}
+	
 	close(sockfd);
 	exit(0);
 }
